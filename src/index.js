@@ -45,5 +45,11 @@ app.get('/api/system', (req, res) => {
 });
 
 // Démarrage du serveur
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server started on port ${PORT}`);
+  console.log(`🏠 Home page: http://localhost:${PORT}`);
+  console.log(`📊 Health page: http://localhost:${PORT}/health`);
+  console.log(`🔍 Info page: http://localhost:${PORT}/api/info`);
+});
 
 

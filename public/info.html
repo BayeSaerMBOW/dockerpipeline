@@ -1,0 +1,147 @@
+!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infos Système - Mon App Docker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <h1>🐳 Mon App Docker</h1>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Accueil</a>
+                <a href="/health" class="nav-link">Santé</a>
+                <a href="/api/info" class="nav-link active">Infos</a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="hero">
+                <h2>🔍 Informations Système</h2>
+                <p class="subtitle">Détails techniques de l'environnement d'exécution</p>
+
+                <div class="info-sections">
+                    <div class="info-section">
+                        <h3>📱 Application</h3>
+                        <table class="info-table">
+                            <tr>
+                                <td><strong>Nom:</strong></td>
+                                <td id="app-name">Chargement...</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Version:</strong></td>
+                                <td id="app-version">Chargement...</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Environnement:</strong></td>
+                                <td id="app-env">Chargement...</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>⚙️ Runtime</h3>
+                        <table class="info-table">
+                            <tr>
+                                <td><strong>Node.js Version:</strong></td>
+                                <td id="node-version">Chargement...</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Plateforme:</strong></td>
+                                <td id="platform">Chargement...</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Architecture:</strong></td>
+                                <td id="arch">Chargement...</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>💻 Mémoire</h3>
+                        <table class="info-table">
+                            <tr>
+                                <td><strong>RSS:</strong></td>
+                                <td id="mem-rss">Chargement...</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Heap Total:</strong></td>
+                                <td id="mem-heap-total">Chargement...</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Heap Utilisé:</strong></td>
+                                <td id="mem-heap-used">Chargement...</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Heap Externe:</strong></td>
+                                <td id="mem-external">Chargement...</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>🐳 Docker</h3>
+                        <div class="docker-info">
+                            <p>✅ Application conteneurisée avec Docker</p>
+                            <p>🚀 Déploiement automatique via GitHub Actions</p>
+                            <p>📦 Image disponible sur Docker Hub</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="refresh-section">
+                    <button onclick="refreshInfo()" class="btn-refresh">🔄 Actualiser les informations</button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2024 Mon App Docker - Informations système</p>
+        </footer>
+    </div>
+
+    <script>
+        async function loadSystemInfo() {
+            try {
+                const response = await fetch('/api/system');
+                const data = await response.json();
+                
+                // Application
+                document.getElementById('app-name').textContent = data.app;
+                document.getElementById('app-version').textContent = data.version;
+                document.getElementById('app-env').textContent = data.environment;
+                
+                // Runtime
+                document.getElementById('node-version').textContent = data.node_version;
+                document.getElementById('platform').textContent = data.platform;
+                document.getElementById('arch').textContent = process.arch || 'N/A';
+                
+                // Mémoire
+                const mem = data.memory_usage;
+                document.getElementById('mem-rss').textContent = 
+                    Math.round(mem.rss / 1024 / 1024) + ' MB';
+                document.getElementById('mem-heap-total').textContent = 
+                    Math.round(mem.heapTotal / 1024 / 1024) + ' MB';
+                document.getElementById('mem-heap-used').textContent = 
+                    Math.round(mem.heapUsed / 1024 / 1024) + ' MB';
+                document.getElementById('mem-external').textContent = 
+                    Math.round(mem.external / 1024 / 1024) + ' MB';
+                    
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.querySelector('.info-sections').innerHTML = 
+                    '<p class="error">❌ Erreur lors du chargement des informations</p>';
+            }
+        }
+
+        function refreshInfo() {
+            loadSystemInfo();
+        }
+
+        // Charger au démarrage
+        loadSystemInfo();
+    </script>
+</body>
+</html>

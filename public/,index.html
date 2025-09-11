@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon App Docker 🐳</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <h1>🐳 Mon App Docker</h1>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">Accueil</a>
+                <a href="/health" class="nav-link">Santé</a>
+                <a href="/api/info" class="nav-link">Infos</a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="hero">
+                <h2>Bienvenue dans Mon App Docker ! 🚀</h2>
+                <p class="subtitle">Application Node.js avec Docker et GitHub Actions</p>
+                
+                <div class="info-card">
+                    <h3>📋 Informations de l'application</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Version:</strong>
+                            <span>1.0.0</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Environnement:</strong>
+                            <span id="environment">Chargement...</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Timestamp:</strong>
+                            <span id="timestamp">Chargement...</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Status:</strong>
+                            <span class="status-online" id="status">🟢 En ligne</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="features">
+                    <h3>✨ Fonctionnalités</h3>
+                    <ul>
+                        <li>🏠 Page d'accueil interactive</li>
+                        <li>📊 Monitoring de santé en temps réel</li>
+                        <li>🔍 Informations système détaillées</li>
+                        <li>🐳 Containerisé avec Docker</li>
+                        <li>🚀 Déploiement automatique avec GitHub Actions</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2024 Mon App Docker - Créé avec ❤️ et Docker</p>
+        </footer>
+    </div>
+
+    <script>
+        // Charger les informations en temps réel
+        async function loadInfo() {
+            try {
+                const response = await fetch('/api/system');
+                const data = await response.json();
+                
+                document.getElementById('environment').textContent = data.environment;
+                document.getElementById('timestamp').textContent = new Date().toLocaleString();
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.getElementById('status').innerHTML = '🔴 Erreur';
+                document.getElementById('status').className = 'status-offline';
+            }
+        }
+
+        // Charger les infos au chargement de la page
+        loadInfo();
+        
+        // Actualiser toutes les 30 secondes
+        setInterval(loadInfo, 30000);
+    </script>
+</body>
+</html>

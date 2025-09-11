@@ -7,7 +7,7 @@ on:
 
 env:
   REGISTRY: docker.io
-  DOCKER_IMAGE: mon-app   # repo SEUL (sans username)
+  DOCKER_IMAGE: mon-app   
 
 jobs:
   build-and-push:

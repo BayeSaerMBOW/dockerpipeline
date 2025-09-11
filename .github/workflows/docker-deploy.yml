@@ -17,13 +17,13 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@v4
 
-      - name: 🐧 QEMU (multi-arch)
+      - name: QEMU (multi-arch)
         uses: docker/setup-qemu-action@v3
 
-      - name: 🔧 Buildx
+      - name: Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: 🔎 Sanity check secrets & image
+      - name: Sanity check secrets & image
         run: |
           set -e
           if [ -z "${{ secrets.DOCKER_USERNAME }}" ] || [ -z "${{ secrets.DOCKER_TOKEN }}" ]; then

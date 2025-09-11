@@ -3,71 +3,68 @@ name: Build and Deploy to Docker Hub
 on:
   push:
     branches: [ main, master ]
-    tags: [ 'v*' ]
   workflow_dispatch:
 
 env:
   REGISTRY: docker.io
-  DOCKER_IMAGE: dockerpipeline
+  DOCKER_IMAGE: mon-app   # repo SEUL (sans username)
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: 📥 Checkout repository
         uses: actions/checkout@v4
 
-      - name: 🔍 Debug Info
-        run: |
-          echo "Event: ${{ github.event_name }}"
-          echo "Branch: ${{ github.ref_name }}"
-          echo "Docker image: bayesaermbow/${{ env.DOCKER_IMAGE }}"
-
-      - name: 🐧 Set up QEMU
+      - name: 🐧 Set up QEMU (multi-arch)
         uses: docker/setup-qemu-action@v3
 
       - name: 🔧 Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # ✅ Garde l'action lisible: on fail tôt s'il manque un secret
+      - name: 🔎 Sanity check secrets & show computed image
+        run: |
+          if [ -z "${{ secrets.DOCKER_USERNAME }}" ] || [ -z "${{ secrets.DOCKER_TOKEN }}" ]; then
+            echo "::error::Missing DOCKER_USERNAME or DOCKER_TOKEN secrets"; exit 1; fi
+          echo "IMAGE=docker.io/${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE }}"
+
       - name: 🔐 Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ${{ env.REGISTRY }}
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
 
-      - name: 🧪 Test Docker connection
-        run: |
-          echo "Testing connection for user: ${{ secrets.DOCKER_USERNAME }}"
-          docker info
-
-      - name: 📋 Extract metadata
+      - name: 📋 Extract metadata (tags & labels)
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE }}
+          images: docker.io/${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE }}
           tags: |
             type=ref,event=branch
+            type=ref,event=tag
             type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,prefix={{branch}}-
+            type=sha
 
-      - name: 🔍 Show tags
-        run: |
-          echo "Tags to create:"
-          echo "${{ steps.meta.outputs.tags }}"
-
-      - name: 🐳 Build and push Docker image
+      - name: 🐳 Build & Push
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64
+          platforms: linux/amd64      # commence simple; on activera arm64 ensuite
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      - name: ✅ Success
+      - name: 📝 Image digest
+        run: echo "Digest: ${{ steps.build.outputs.digest }}"
+
+      - name: ✅ Verify tags on Docker Hub (optional)
         run: |
-          echo "🎉 SUCCESS! Image pushed to:"
-          echo "→ https://hub.docker.com/r/bayesaermbow/dockerpipeline"
+          which jq >/dev/null 2>&1 || sudo apt-get update && sudo apt-get install -y jq
+          curl -s https://hub.docker.com/v2/repositories/${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE }}/tags?page_size=10 \
+          | jq -r '.results[].name'

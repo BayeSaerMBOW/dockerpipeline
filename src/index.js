@@ -29,7 +29,7 @@ app.get('/api/status', (req, res) => {
     status: 'OK',
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
-    memory: process.memoryUsage()
+  
   });
 });
 

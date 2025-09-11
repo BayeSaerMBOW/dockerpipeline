@@ -1,32 +1,20 @@
-# Build stage
-FROM node:18-alpine AS builder
+FROM node:18-alpine
 
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
+ENV NODE_ENV=production
 
-# Production stage
-FROM node:18-alpine AS production
+# Copie tout le projet
+COPY . .
 
-# Créer un utilisateur non-root
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001
+# Installe les deps seulement si package.json existe
+RUN if [ -f package.json ]; then \
+      if [ -f package-lock.json ]; then npm ci --omit=dev; \
+      else npm install --omit=dev; fi; \
+    else echo "No package.json found, skipping npm install"; fi
 
-WORKDIR /app
-
-# Copier les dépendances depuis le builder
-COPY --from=builder --chown=nodejs:nodejs /app/node_modules ./node_modules
-
-# Copier le code source
-COPY --chown=nodejs:nodejs . .
-
-# Passer à l'utilisateur nodejs
+# Crée un user non-root (optionnel mais recommandé)
+RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001 && chown -R nodejs:nodejs /app
 USER nodejs
 
 EXPOSE 3000
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node healthcheck.js || exit 1
-
 CMD ["node", "index.js"]
